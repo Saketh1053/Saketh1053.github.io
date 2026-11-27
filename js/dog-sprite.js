@@ -4,7 +4,6 @@
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const homeSlot = document.getElementById('dogSlotHome');
-  const aboutSlot = document.getElementById('dogSlotAbout');
   const heroContent = document.querySelector('.hero-inner');
   const aboutContent = document.querySelector('.about-body');
   const about = document.getElementById('about');
@@ -12,7 +11,7 @@
 
   // Rows and columns correspond to the 6 × 6 sprite sheet.
   const ANIM = {
-    walk: { row: 0, fps: 10 },
+    walk: { row: 0, fps: 7 },
     idle: { row: 1 },
     jump: { row: 2, fps: 10 },
     playbow: { row: 3, fps: 8 },
@@ -28,7 +27,9 @@
   let frameElapsed = 0;
   let facing = -1;
   let centerX = 0;
-  let centerY = 0;
+  let walkDistance = 0;
+  let previousScroll = window.scrollY;
+  let lastScrollTime = 0;
   let scrollIdleTimer;
   let animation;
 
@@ -47,71 +48,40 @@
     return Math.max(min, Math.min(max, value));
   }
 
-  function lerp(start, end, progress) {
-    return start + (end - start) * progress;
-  }
-
   function measureRoute() {
     if (motion.matches) return;
     const home = homeSlot.getBoundingClientRect();
-    const destination = aboutSlot.getBoundingClientRect();
-    const heroCopy = heroContent.getBoundingClientRect();
-    const aboutCopy = aboutContent.getBoundingClientRect();
+    const copyEdge = Math.max(heroContent.getBoundingClientRect().right, aboutContent.getBoundingClientRect().right);
     const halfWidth = home.width / 2;
     const halfHeight = home.height / 2;
-    const scroll = window.scrollY;
     const height = window.innerHeight;
-    const width = document.documentElement.clientWidth;
-    const bottomLimit = height - halfHeight - CLEARANCE;
-    const topLimit = Math.min(bottomLimit, nav.getBoundingClientRect().bottom + halfHeight + CLEARANCE);
-    const homeX = home.left + halfWidth;
-    const homeY = clamp(home.top + scroll + halfHeight, topLimit, bottomLimit);
-    const aboutX = destination.left + halfWidth;
-    const sameRail = Math.min(home.left, destination.left) >= Math.max(heroCopy.right, aboutCopy.right);
-    const approachX = clamp(homeX - 48, heroCopy.right + halfWidth + CLEARANCE, homeX);
-    const approachY = clamp(Math.max(homeY, height * 0.63), topLimit, bottomLimit);
-    const aboutY = clamp(height * 0.4, topLimit, approachY);
-    const crossStart = Math.max(0, heroCopy.bottom + scroll + halfHeight + CLEARANCE - approachY);
-    const crossEnd = Math.max(crossStart + 1, aboutCopy.top + scroll - halfHeight - CLEARANCE - aboutY);
+    const scroll = window.scrollY;
+    const right = document.documentElement.clientWidth - halfWidth - CLEARANCE;
+    const left = Math.min(right, copyEdge + halfWidth + CLEARANCE);
+    const bottom = height - halfHeight - CLEARANCE;
+    const top = Math.min(bottom, nav.getBoundingClientRect().bottom + halfHeight + CLEARANCE);
+    const y = clamp(Math.min(home.top + scroll + halfHeight, height * 0.48), top, bottom);
+    const aboutEnd = about.getBoundingClientRect().bottom + scroll;
+    const exitStart = Math.max(0, aboutEnd - height);
+    const exitRange = Math.max(1, height - y - halfHeight - CLEARANCE);
+    const homeX = clamp(home.left + halfWidth, left, right);
 
-    // On narrow screens both resting spots share the right column. Walk left and
-    // back across the clear space between sections before settling in About.
-    const points = [{ at: 0, x: homeX, y: homeY }];
-    if (crossStart > 0) points.push({ at: crossStart, x: approachX, y: approachY, easeOut: true });
-    if (sameRail) {
-      points.push({ at: lerp(crossStart, crossEnd, 0.5), x: halfWidth + CLEARANCE, y: lerp(approachY, aboutY, 0.5) });
-    }
-    points.push({ at: crossEnd, x: aboutX, y: aboutY });
-    const exitStart = Math.max(crossEnd, about.getBoundingClientRect().bottom + scroll - height);
-    const exitX = aboutX < width / 2 ? -halfWidth - CLEARANCE : width + halfWidth + CLEARANCE;
-    route = { points, aboutX, aboutY, exitStart, exitX, halfWidth, halfHeight, exitRange: height * 0.4 };
+    route = { left, right, homeX, y, halfWidth, halfHeight, exitStart, exitRange };
+    previousScroll = scroll;
     place(false);
   }
 
-  function pointAt(points, scroll) {
-    const index = points.findIndex((point) => point.at > scroll);
-    if (index < 0) return points[points.length - 1];
-    if (index === 0) return points[0];
-    const start = points[index - 1];
-    const end = points[index];
-    const progress = (scroll - start.at) / (end.at - start.at);
-    // Make the first steps noticeable even when the hero spans several screens.
-    const distance = end.easeOut ? 1 - (1 - progress) ** 3 : progress;
-    return { x: lerp(start.x, end.x, distance), y: lerp(start.y, end.y, distance) };
-  }
-
   function place(scrolling) {
-    const { points, aboutX, aboutY, exitStart, exitX, halfWidth, halfHeight, exitRange } = route;
-    const scroll = window.scrollY;
-    const exit = clamp((scroll - exitStart) / exitRange, 0, 1);
-    const { x, y } = exit > 0
-      ? { x: lerp(aboutX, exitX, exit), y: aboutY }
-      : pointAt(points, scroll);
+    const { left, right, homeX, y, halfWidth, halfHeight, exitStart, exitRange } = route;
+    const exit = clamp((window.scrollY - exitStart) / exitRange, 0, 1);
+    const span = right - left;
+    // Reflect the scroll distance at the ends of the reserved column.
+    const path = span ? ((right - homeX + walkDistance) % (2 * span) + 2 * span) % (2 * span) : 0;
+    const x = right - Math.min(path, 2 * span - path);
     const dx = x - centerX;
-    const walking = scrolling && exit < 1 && (Math.abs(dx) > 0.1 || Math.abs(y - centerY) > 0.1);
-    if (walking && Math.abs(dx) > 0.1) facing = Math.sign(dx);
+    const walking = scrolling && exit < 1 && Math.abs(dx) > 0.01;
+    if (walking) facing = Math.sign(dx);
     centerX = x;
-    centerY = y;
     dog.style.transform = `translate(${x - halfWidth}px, ${y - halfHeight}px) scaleX(${facing})`;
     dog.style.opacity = String(1 - exit);
     dog.classList.toggle('is-exiting', exit > 0);
@@ -124,6 +94,13 @@
 
   window.addEventListener('scroll', () => {
     if (motion.matches) return;
+    const now = performance.now();
+    // Cap travel per scroll event so a trackpad fling cannot send it racing across the page.
+    const maxStep = Math.min(now - lastScrollTime, 80) * 0.095;
+    const scroll = window.scrollY;
+    walkDistance += clamp((scroll - previousScroll) * 0.22, -maxStep, maxStep);
+    previousScroll = scroll;
+    lastScrollTime = now;
     place(true);
     clearTimeout(scrollIdleTimer);
     if (state === 'walk') {
@@ -177,7 +154,7 @@
   }
 
   const observer = new ResizeObserver(measureRoute);
-  for (const element of [homeSlot, aboutSlot, heroContent, aboutContent, about, nav]) {
+  for (const element of [homeSlot, heroContent, aboutContent, about, nav]) {
     observer.observe(element);
   }
   window.addEventListener('resize', measureRoute);

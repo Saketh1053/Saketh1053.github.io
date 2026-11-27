@@ -271,7 +271,8 @@ button:focus-visible,
 
 /* DOG COMPANION */
 #wrap {
-  --dog-width: min(clamp(280px, 32vw, 460px), 56svh);
+  --dog-width: min(clamp(280px, 30vw, 425px), 56svh);
+  --dog-column: minmax(var(--dog-width), 36%);
   position: relative;
   z-index: 3;
 }
@@ -303,15 +304,17 @@ button:focus-visible,
   outline-offset: 4px;
 }
 #dogSlotHome { grid-area: 1 / 2; justify-self: end; }
-#dogSlotAbout { grid-area: 1 / 1; justify-self: center; }
+
+.hero, .about {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--dog-column);
+  column-gap: clamp(12px, 3vw, 48px);
+  align-items: center;
+}
 
 .hero {
   position: relative;
   min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--dog-width);
-  column-gap: clamp(12px, 3vw, 48px);
-  align-items: center;
   padding: max(100px, calc(var(--dog-width) * 0.34)) var(--pad);
 }
 .hero-glow {
@@ -421,13 +424,9 @@ button:focus-visible,
 
 /* ABOUT */
 .about {
-  display: grid;
-  grid-template-columns: minmax(var(--dog-width), 42%) minmax(0, 1fr);
-  column-gap: clamp(12px, 3vw, 48px);
-  align-items: center;
   min-height: 72svh;
 }
-.about-body { grid-area: 1 / 2; max-width: 640px; }
+.about-body { grid-area: 1 / 1; max-width: 640px; }
 .about-lead { font: 600 clamp(24px, 2.8vw, 38px) / 1.2 var(--font-display); letter-spacing: -0.02em; color: var(--ink); }
 .about-text { margin-top: 24px; font-size: 18px; color: var(--muted-2); }
 .about-text p + p { margin-top: 1rem; }
@@ -681,9 +680,11 @@ figcaption { padding: 1rem; font-size: var(--text-label); color: var(--muted); }
 /* RESPONSIVE */
 @media (max-width: 1024px) {
   .nav-links { display: none; }
-  #wrap { --dog-width: min(clamp(94px, 29vw, 255px), 52svh); }
+  #wrap {
+    --dog-width: min(clamp(94px, 29vw, 255px), 52svh);
+    --dog-column: calc(var(--dog-width) + clamp(12px, 5vw, 52px));
+  }
   .hero, .about {
-    grid-template-columns: minmax(0, 1fr) calc(var(--dog-width) + 12px);
     column-gap: clamp(8px, 2vw, 24px);
   }
   .hero { padding-block: 92px 72px; }
@@ -692,10 +693,7 @@ figcaption { padding: 1rem; font-size: var(--text-label); color: var(--muted); }
   .role { white-space: normal; }
   .keydrop-hint { display: none; }
   .about { min-height: 0; }
-  .about-body { grid-area: 1 / 1; }
-  #dogSlotAbout { grid-area: 1 / 2; justify-self: start; }
   .section { padding: 90px var(--pad); }
-  .about { padding-top: max(90px, calc(var(--dog-width) * 0.56 + 22px)); }
   .focus-grid { grid-template-columns: 1fr; }
   .work-card { flex-basis: 90vw; }
   .honors { grid-template-columns: 1fr; gap: 50px; }
@@ -720,4 +718,7 @@ figcaption { padding: 1rem; font-size: var(--text-label); color: var(--muted); }
   #dogSlotHome { align-self: start; margin-top: clamp(38px, 10svh, 72px); }
   .hero-name { font-size: clamp(28px, 14.5cqi, 44px); }
   .about-facts .fact { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-height: 650px) {
+  #dogSlotHome { align-self: start; }
 }
