@@ -303,17 +303,18 @@ button:focus-visible,
   outline: 2px solid var(--mint);
   outline-offset: 4px;
 }
-#dogSlotHome { grid-area: 1 / 2; justify-self: end; }
+#dogSlotHome { grid-area: 1 / 1; justify-self: center; }
+#dogSlotAbout { grid-area: 1 / 2; justify-self: center; }
 
 .hero, .about {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--dog-column);
   column-gap: clamp(12px, 3vw, 48px);
   align-items: center;
 }
 
 .hero {
   position: relative;
+  grid-template-columns: var(--dog-column) minmax(0, 1fr);
   min-height: 100svh;
   padding: max(100px, calc(var(--dog-width) * 0.34)) var(--pad);
 }
@@ -325,7 +326,7 @@ button:focus-visible,
   pointer-events: none;
   background: radial-gradient(circle, rgba(124,140,255,0.12), transparent 65%);
 }
-.hero-inner { grid-area: 1 / 1; position: relative; max-width: 760px; container-type: inline-size; }
+.hero-inner { grid-area: 1 / 2; position: relative; max-width: 760px; container-type: inline-size; }
 .hero-hello { display: block; color: var(--mint); margin-bottom: 18px; }
 .hero-name {
   font: 800 clamp(32px, min(8.6vw, 16cqi), 128px) / 0.9 var(--font-display);
@@ -424,6 +425,8 @@ button:focus-visible,
 
 /* ABOUT */
 .about {
+  grid-template-columns: minmax(0, 1fr) var(--dog-column);
+  margin-top: var(--dog-crossing-space, 0px);
   min-height: 72svh;
 }
 .about-body { grid-area: 1 / 1; max-width: 640px; }
