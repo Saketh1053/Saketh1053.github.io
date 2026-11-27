@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AgentHQ 3D | Saketh Reddy Maddula</title>
-<meta name="description" content="AgentHQ 3D is an interactive virtual office for AI agents with task handoffs, approval gates, and a project file browser.">
+<meta name="description" content="Build a team of AI agents for your task, choose a local model for each role, and follow the team's handoffs and deliverables in a 3D office.">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Saketh Reddy Maddula">
 <meta property="og:title" content="AgentHQ 3D | Saketh Reddy Maddula">
-<meta property="og:description" content="AgentHQ 3D is an interactive virtual office for AI agents with task handoffs, approval gates, and a project file browser.">
+<meta property="og:description" content="Build a team of AI agents for your task, choose a local model for each role, and follow the team's handoffs and deliverables in a 3D office.">
 <meta property="og:url" content="https://saketh1053.github.io/agenthq.html">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23090c11'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='34' letter-spacing='-1' fill='%23f4f6f8'%3ESRM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,9 +47,9 @@
   </div>
   <h1>AgentHQ 3D</h1>
   <p class="page-intro">
-    Assign work to a team of local AI agents, follow handoffs through a virtual office, and
-    review the files they produce. The starter team has ten agents across product, engineering,
-    design, QA, DevOps, data analysis, and technical writing.
+    Create AI agents with the roles and instructions your project calls for. Assign each agent a
+    local large language model (LLM) or small language model (SLM) suited to its role, then have
+    the whole team work on one task through a series of handoffs in a 3D office.
   </p>
   <ul class="tag-list">
     <li>React</li><li>TypeScript</li><li>Three.js</li><li>FastAPI</li><li>SQLite</li><li>Ollama</li>
@@ -72,9 +72,9 @@
     <h2>How work moves through the office</h2>
     <p>
       The local app accepts software projects, research and writing assignments, expert briefs,
-      and browser apps. It selects a subject-matter specialist from the brief. You can let the app
-      choose supporting agents or pick them yourself. The Run panel shows the route, current
-      owner, handoffs, review requests, and deliverables.
+      and browser apps. It selects a subject-matter specialist from the brief. You can pick
+      individual agents, assign the whole team, or let the app choose supporting agents. The Run
+      panel shows who owns each step, what they hand off, and which deliverables are ready for review.
     </p>
     <p>
       Approval Mode keeps files in draft until publication is approved. You can also require
@@ -87,7 +87,7 @@
   <section>
     <h2>The Switchyard</h2>
     <p>
-      Ten starter agents occupy a floor plan with sixteen workstations, private offices,
+      The team works in a virtual office with individual workstations, private offices,
       meeting rooms, a lab, a game room, and a café. You can focus the camera on a room,
       inspect an agent's workstation, and move robots around the office. Room visits use
       pathfinding around walls and furniture. The task interface also works with the 3D scene disabled.
@@ -102,9 +102,11 @@
       progress, deliverables, and audit history so interrupted work can be requeued after a restart.
     </p>
     <p>
-      One worker calls local Ollama models, with default assignments across Qwen 2.5,
-      Qwen 2.5 Coder, and IBM Granite 3.3. Optional Docker-backed checks run fixed Python
-      tests and bytecode compilation in an isolated environment.
+      Model choice is configured per agent through Ollama. For example, a developer can use
+      Qwen 2.5 Coder, a researcher can use Qwen 2.5, and a reviewer can use the smaller IBM
+      Granite 3.3 model. A single worker processes the team's model requests in workflow order.
+      Optional Docker-backed checks run fixed Python tests and bytecode compilation in an isolated
+      environment.
     </p>
   </section>
 </main>
