@@ -695,6 +695,7 @@ figcaption { padding: 1rem; font-size: var(--text-label); color: var(--muted); }
   .about-body { grid-area: 1 / 1; }
   #dogSlotAbout { grid-area: 1 / 2; justify-self: start; }
   .section { padding: 90px var(--pad); }
+  .about { padding-top: max(90px, calc(var(--dog-width) * 0.56 + 22px)); }
   .focus-grid { grid-template-columns: 1fr; }
   .work-card { flex-basis: 90vw; }
   .honors { grid-template-columns: 1fr; gap: 50px; }

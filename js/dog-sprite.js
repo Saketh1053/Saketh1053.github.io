@@ -28,7 +28,7 @@
   let frameElapsed = 0;
   let facing = -1;
   let centerX = 0;
-  let lastScroll = window.scrollY;
+  let centerY = 0;
   let scrollIdleTimer;
   let animation;
 
@@ -45,6 +45,10 @@
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
+  }
+
+  function lerp(start, end, progress) {
+    return start + (end - start) * progress;
   }
 
   function measureRoute() {
@@ -64,41 +68,54 @@
     const homeY = clamp(home.top + scroll + halfHeight, topLimit, bottomLimit);
     const aboutX = destination.left + halfWidth;
     const sameRail = Math.min(home.left, destination.left) >= Math.max(heroCopy.right, aboutCopy.right);
-    const aboutY = sameRail
-      ? clamp(height * 0.47, topLimit, bottomLimit)
-      : clamp(height * 0.4, topLimit, homeY);
+    const approachX = clamp(homeX - 48, heroCopy.right + halfWidth + CLEARANCE, homeX);
+    const approachY = clamp(Math.max(homeY, height * 0.63), topLimit, bottomLimit);
+    const aboutY = clamp(height * 0.4, topLimit, approachY);
+    const crossStart = Math.max(0, heroCopy.bottom + scroll + halfHeight + CLEARANCE - approachY);
+    const crossEnd = Math.max(crossStart + 1, aboutCopy.top + scroll - halfHeight - CLEARANCE - aboutY);
 
-    // A shared rail allows movement immediately. Crossing columns needs the gap between sections.
-    const walkStart = sameRail ? 0 : Math.max(0, heroCopy.bottom + scroll + halfHeight + CLEARANCE - homeY);
-    const walkEnd = sameRail
-      ? height * 0.9
-      : Math.max(walkStart + 1, aboutCopy.top + scroll - halfHeight - CLEARANCE - aboutY);
-    const exitStart = Math.max(walkEnd, about.getBoundingClientRect().bottom + scroll - height);
+    // On narrow screens both resting spots share the right column. Walk left and
+    // back across the clear space between sections before settling in About.
+    const points = [{ at: 0, x: homeX, y: homeY }];
+    if (crossStart > 0) points.push({ at: crossStart, x: approachX, y: approachY });
+    if (sameRail) {
+      points.push({ at: lerp(crossStart, crossEnd, 0.5), x: halfWidth + CLEARANCE, y: lerp(approachY, aboutY, 0.5) });
+    }
+    points.push({ at: crossEnd, x: aboutX, y: aboutY });
+    const exitStart = Math.max(crossEnd, about.getBoundingClientRect().bottom + scroll - height);
     const exitX = aboutX < width / 2 ? -halfWidth - CLEARANCE : width + halfWidth + CLEARANCE;
-    route = { homeX, homeY, aboutX, aboutY, walkStart, walkEnd, exitStart, exitX, halfWidth, halfHeight, height };
+    route = { points, aboutX, aboutY, exitStart, exitX, halfWidth, halfHeight, exitRange: height * 0.4 };
     place(false);
   }
 
-  function place(scrolling) {
-    const { homeX, homeY, aboutX, aboutY, walkStart, walkEnd, exitStart, exitX, halfWidth, halfHeight, height } = route;
-    const scroll = window.scrollY;
-    const walk = clamp((scroll - walkStart) / (walkEnd - walkStart), 0, 1);
-    const exit = clamp((scroll - exitStart) / (height * 0.4), 0, 1);
-    const dx = exit > 0 ? exitX - aboutX : aboutX - homeX;
-    if (scrolling && dx && scroll !== lastScroll && (walk > 0 && walk < 1 || exit > 0 && exit < 1)) {
-      facing = Math.sign(dx * (scroll - lastScroll));
-    }
-    lastScroll = scroll;
+  function pointAt(points, scroll) {
+    const index = points.findIndex((point) => point.at > scroll);
+    if (index < 0) return points[points.length - 1];
+    if (index === 0) return points[0];
+    const start = points[index - 1];
+    const end = points[index];
+    const progress = (scroll - start.at) / (end.at - start.at);
+    return { x: lerp(start.x, end.x, progress), y: lerp(start.y, end.y, progress) };
+  }
 
-    centerX = homeX + (aboutX - homeX) * walk + (exitX - aboutX) * exit;
-    const y = homeY + (aboutY - homeY) * walk;
-    dog.style.transform = `translate(${centerX - halfWidth}px, ${y - halfHeight}px) scaleX(${facing})`;
+  function place(scrolling) {
+    const { points, aboutX, aboutY, exitStart, exitX, halfWidth, halfHeight, exitRange } = route;
+    const scroll = window.scrollY;
+    const exit = clamp((scroll - exitStart) / exitRange, 0, 1);
+    const { x, y } = exit > 0
+      ? { x: lerp(aboutX, exitX, exit), y: aboutY }
+      : pointAt(points, scroll);
+    const dx = x - centerX;
+    const walking = scrolling && exit < 1 && (Math.abs(dx) > 0.1 || Math.abs(y - centerY) > 0.1);
+    if (walking && Math.abs(dx) > 0.1) facing = Math.sign(dx);
+    centerX = x;
+    centerY = y;
+    dog.style.transform = `translate(${x - halfWidth}px, ${y - halfHeight}px) scaleX(${facing})`;
     dog.style.opacity = String(1 - exit);
     dog.classList.toggle('is-exiting', exit > 0);
     dog.hidden = exit >= 1;
 
     if (TRICKS.includes(state)) return;
-    const walking = scrolling && (walk > 0 && walk < 1 || exit > 0 && exit < 1);
     const next = walking ? 'walk' : 'idle';
     if (state !== next) setState(next);
   }
