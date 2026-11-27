@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgentHQ 3D | Saketh Reddy Maddula</title>
+<meta name="description" content="AgentHQ 3D is an interactive virtual office for AI agents with task handoffs, approval gates, and a project file browser.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Saketh Reddy Maddula">
+<meta property="og:title" content="AgentHQ 3D | Saketh Reddy Maddula">
+<meta property="og:description" content="AgentHQ 3D is an interactive virtual office for AI agents with task handoffs, approval gates, and a project file browser.">
+<meta property="og:url" content="https://saketh1053.github.io/agenthq.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23090c11'/%3E%3Ctext x='50' y='58' text-anchor='middle' font-family='Arial, Helvetica, sans-serif' font-weight='800' font-size='34' letter-spacing='-1' fill='%23f4f6f8'%3ESRM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<div class="noise" aria-hidden="true"></div>
+<span class="cur-dot" aria-hidden="true"></span>
+<span class="cur-ring" aria-hidden="true"></span>
+
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="index.html#home" class="logo">SRM<span>.</span></a>
+    <button id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html#home"><span data-text="Home">Home</span></a></li>
+      <li><a href="index.html#about"><span data-text="About">About</span></a></li>
+      <li><a href="index.html#work" class="active"><span data-text="Work">Work</span></a></li>
+      <li><a href="index.html#experience"><span data-text="Experience">Experience</span></a></li>
+      <li><a href="index.html#education"><span data-text="Education">Education</span></a></li>
+      <li><a href="index.html#contact"><span data-text="Contact">Contact</span></a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="page-header">
+  <div class="tag-row">
+    <span>Personal Project</span><span>3D Multi-Agent Workspace</span>
+  </div>
+  <h1>AgentHQ 3D</h1>
+  <p class="page-intro">
+    Assign work to a team of local AI agents, follow handoffs through a virtual office, and
+    review the files they produce. The starter team has ten agents across product, engineering,
+    design, QA, DevOps, data analysis, and technical writing.
+  </p>
+  <ul class="tag-list">
+    <li>React</li><li>TypeScript</li><li>Three.js</li><li>FastAPI</li><li>SQLite</li><li>Ollama</li>
+  </ul>
+</header>
+
+<main id="main" class="artifact-body">
+  <section>
+    <h2>Try the browser demo</h2>
+    <p>
+      Explore the Switchyard, select a robot to open its workstation, or use Tasks,
+      Conversations, and Files to follow a sample project. The demo uses sample data.
+      Running new AI tasks requires the local FastAPI and Ollama runtime.
+    </p>
+    <p><a class="inline-link" href="agenthq-demo/index.html" target="_blank" rel="noopener">Open the demo in a new tab &rarr;</a></p>
+    <iframe class="app-embed-frame" src="agenthq-demo/index.html" title="AgentHQ 3D interactive office demo" loading="lazy" allowfullscreen></iframe>
+  </section>
+
+  <section>
+    <h2>How work moves through the office</h2>
+    <p>
+      The local app accepts software projects, research and writing assignments, expert briefs,
+      and browser apps. It selects a subject-matter specialist from the brief. You can let the app
+      choose supporting agents or pick them yourself. The Run panel shows the route, current
+      owner, handoffs, review requests, and deliverables.
+    </p>
+    <p>
+      Approval Mode keeps files in draft until publication is approved. You can also require
+      approval for individual agent steps, return a bundle to development and QA, pause the queue,
+      or cancel active and queued tasks with Emergency Stop. The Files tab previews Markdown,
+      CSV, and bundled browser apps and can download a project as a ZIP.
+    </p>
+  </section>
+
+  <section>
+    <h2>The Switchyard</h2>
+    <p>
+      Ten starter agents occupy a floor plan with sixteen workstations, private offices,
+      meeting rooms, a lab, a game room, and a café. You can focus the camera on a room,
+      inspect an agent's workstation, and move robots around the office. Room visits use
+      pathfinding around walls and furniture. The task interface also works with the 3D scene disabled.
+    </p>
+  </section>
+
+  <section>
+    <h2>Architecture and local inference</h2>
+    <p>
+      React, Zustand, React Three Fiber, and Drei drive the interface. FastAPI handles actions
+      and streams snapshots over a WebSocket. SQLite records the priority queue, workflow
+      progress, deliverables, and audit history so interrupted work can be requeued after a restart.
+    </p>
+    <p>
+      One worker calls local Ollama models, with default assignments across Qwen 2.5,
+      Qwen 2.5 Coder, and IBM Granite 3.3. Optional Docker-backed checks run fixed Python
+      tests and bytecode compilation in an isolated environment.
+    </p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Saketh Reddy Maddula &middot; <span id="year"></span></p>
+  <p>Software Engineer &middot; AI/ML &middot; Healthcare Technology</p>
+</footer>
+
+<script src="js/script.js"></script>
+</body>
+</html>
