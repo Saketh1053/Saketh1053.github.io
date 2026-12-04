@@ -505,7 +505,6 @@ button:focus-visible,
   min-height: 300px;
   padding: 36px;
 }
-.work-card.featured { border-color: rgba(82,242,200,0.35); }
 .work-badge { display: inline-block; font-family: var(--font-mono); font-size: 11px; color: var(--mint); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
 .work-card p:not(.work-badge) { color: var(--muted-2); font-size: 16px; margin-top: 10px; }
 .work-card .chips { margin-top: auto; padding-top: 22px; }
